@@ -17,7 +17,8 @@ public enum MsgType {
     RESULT(Dir.S2C),
     STATE(Dir.S2C),
     SCORE(Dir.S2C),
-    MOVE(Dir.BOTH),
+    MOVE(Dir.C2S),
+    POS(Dir.S2C),
 
     VOTE_OPEN(Dir.S2C),
     VOTE(Dir.C2S),
@@ -36,8 +37,8 @@ public enum MsgType {
 
     private final Dir dir;
 
-    MsgType(Dir d) {
-        dir = d;
+    MsgType(Dir dir) {
+        this.dir = dir;
     }
 
     public boolean allowedFromClient() {
