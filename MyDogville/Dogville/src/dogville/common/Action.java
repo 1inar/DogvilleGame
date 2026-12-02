@@ -4,15 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public enum Action {
-    G_HELP_TOM(Role.GRACE, "Помочь Тому", "Работа у Тома над его «иллюстрациями»", Loc.HOUSE, Town.TOM,
+    G_HELP_TOM(Role.GRACE, "Помочь Тому", "Работа у Тома над его «иллюстрациями»", Loc.PLACE, Town.TOM,
             0, -2, 0, 1, "помогает Тому с его «иллюстрациями»"),
-    G_HELP_CHUCK(Role.GRACE, "Собирать яблоки", "Тяжёлая работа в саду Чака", Loc.HOUSE, Town.ORCHARD,
+    G_HELP_CHUCK(Role.GRACE, "Собирать яблоки", "Тяжёлая работа в саду Чака", Loc.PLACE, Town.ORCHARD,
             2, -4, 0, 2, "с рассвета собирает яблоки в саду Чака"),
-    G_REST(Role.GRACE, "Отдохнуть", "Передышка в Миссии", Loc.HOUSE, Town.MISSION,
+    G_REST(Role.GRACE, "Отдохнуть", "Передышка в Миссии", Loc.PLACE, Town.MISSION,
             1, 6, 0, 0, "отдыхает в Миссии, и город это замечает"),
     G_PROTEST(Role.GRACE, "Потребовать справедливости", "Сказать горожанам, что условия нечестны", Loc.ANY, -1,
             4, 3, 0, -1, "открыто требует справедливости, и горожанам это не нравится"),
-    G_HIDE(Role.GRACE, "Затаиться в шахте", "Не попадаться никому на глаза", Loc.HOUSE, Town.MINE,
+    G_HIDE(Role.GRACE, "Затаиться в шахте", "Не попадаться никому на глаза", Loc.PLACE, Town.MINE,
             0, 1, -4, 0, "прячется у входа в шахту"),
     G_PASS(Role.GRACE, "Молча работать", "Не делать ничего особенного", Loc.ANY, -1,
             0, -1, 0, 0, "молча выполняет мелкую работу"),
@@ -38,27 +38,27 @@ public enum Action {
             0, 0, 0, 0, "не вмешивается и занимается своими делами");
 
     public enum Loc {
-        ANY, HOUSE, WITH_GRACE
+        ANY, PLACE, WITH_GRACE
     }
 
     public final Role role;
     public final String label;
     public final String hint;
     public final Loc loc;
-    public final int house;
+    public final int place;
     public final int dCruelty;
     public final int dDignity;
     public final int dAlarm;
     public final int dScore;
     public final String story;
 
-    Action(Role role, String label, String hint, Loc loc, int house,
+    Action(Role role, String label, String hint, Loc loc, int place,
            int dCruelty, int dDignity, int dAlarm, int dScore, String story) {
         this.role = role;
         this.label = label;
         this.hint = hint;
         this.loc = loc;
-        this.house = house;
+        this.place = place;
         this.dCruelty = dCruelty;
         this.dDignity = dDignity;
         this.dAlarm = dAlarm;
@@ -100,12 +100,12 @@ public enum Action {
         throw new IllegalStateException("no pass action for " + role);
     }
 
-    public boolean isAvailable(int ownHouse, int graceHouse) {
+    public boolean isAvailable(double x, double y, double graceX, double graceY) {
         switch (loc) {
-            case HOUSE:
-                return ownHouse == house;
+            case PLACE:
+                return Town.nearPlace(x, y) == place;
             case WITH_GRACE:
-                return ownHouse == graceHouse;
+                return Town.nearEachOther(x, y, graceX, graceY);
             default:
                 return true;
         }
