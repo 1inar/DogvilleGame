@@ -44,9 +44,13 @@ public final class Msg {
     }
 
     public int getInt(String key, int def) {
+        String v = fields.get(key);
+        if (v == null) {
+            return def;
+        }
         try {
-            return Integer.parseInt(fields.get(key).trim());
-        } catch (RuntimeException e) {
+            return Integer.parseInt(v.trim());
+        } catch (NumberFormatException e) {
             return def;
         }
     }
@@ -66,6 +70,7 @@ public final class Msg {
         if (line.length() > MAX_LINE) {
             throw new ProtocolException("строка длиннее " + MAX_LINE);
         }
+
         int p = line.indexOf('|');
         String typeName = p < 0 ? line : line.substring(0, p);
         MsgType t;
@@ -74,6 +79,7 @@ public final class Msg {
         } catch (IllegalArgumentException e) {
             throw new ProtocolException("неизвестный тип: " + typeName);
         }
+
         Msg m = new Msg(t);
         while (p >= 0) {
             int next = line.indexOf('|', p + 1);
