@@ -27,7 +27,7 @@ public final class Town {
 
     public enum Tile {
         GRASS(false), PATH(false), DOOR(false), TREE(true), WATER(true),
-        WALL(true), FENCE(true), BUSH(true);
+        WALL(true), FENCE(true), BUSH(true), NPC(true);
 
         public final boolean solid;
 
@@ -140,6 +140,9 @@ public final class Town {
 
         for (Place p : PLACES) {
             carvePath(g, p);
+        }
+        for (Npc n : Npc.ALL) {
+            g[n.ty][n.tx] = Tile.NPC;
         }
         return g;
     }

@@ -1,5 +1,6 @@
 package dogville.client;
 
+import dogville.common.Npc;
 import dogville.common.Pose;
 import dogville.common.Role;
 import dogville.common.Town;
@@ -12,6 +13,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.Timer;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -21,6 +23,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -65,11 +69,19 @@ public final class TownPanel extends JPanel {
     private double animTime;
     private long lastNanos;
     private int lastDx, lastDy;
+    private Npc hover;
+    private double hoverSince;
+    private int mouseX = -1;
+    private int mouseY = -1;
+    private int lastZoom, lastCamX, lastCamY;
+    private int chapter = -1;
+    private int cruelty = 25;
 
     public TownPanel() {
         setFocusable(true);
         setBackground(new Color(0x1F2A17));
         bindKeys();
+        bindMouse();
 
         addFocusListener(new FocusAdapter() {
             @Override
@@ -105,6 +117,11 @@ public final class TownPanel extends JPanel {
 
     public Pose pose(Role role) {
         return target.get(role);
+    }
+
+    public void setStory(int chapter, int cruelty) {
+        this.chapter = chapter;
+        this.cruelty = cruelty;
     }
 
     public void start() {
@@ -217,6 +234,11 @@ public final class TownPanel extends JPanel {
         int camX = (int) Math.round(vw >= Town.WIDTH ? (Town.WIDTH - vw) / 2 : clamp(c[0] - vw / 2, 0, Town.WIDTH - vw));
         int camY = (int) Math.round(vh >= Town.HEIGHT ? (Town.HEIGHT - vh) / 2 : clamp(c[1] - vh / 2, 0, Town.HEIGHT - vh));
 
+        lastZoom = zoom;
+        lastCamX = camX;
+        lastCamY = camY;
+        updateHover();
+
         Graphics2D wg = (Graphics2D) g.create();
         wg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         wg.scale(zoom, zoom);
@@ -227,6 +249,7 @@ public final class TownPanel extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         drawNames(g, zoom, camX, camY);
         drawHud(g, w, h);
+        drawDialog(g, w, h);
         g.dispose();
     }
 
@@ -289,7 +312,17 @@ public final class TownPanel extends JPanel {
             }
         }
 
+        for (Npc n : Npc.ALL) {
+            if (n.tx < tx0 - 1 || n.tx > tx1 + 1 || n.ty < ty0 - 1 || n.ty > ty1 + 2) {
+                continue;
+            }
+            items.add(new Item(Art.npcSprite(n, n.facing), n.tx * T, n.ty * T + T - Art.CHAR_H, n.ty * T + T));
+        }
+
         g.setColor(new Color(0, 0, 0, 70));
+        for (Npc n : Npc.ALL) {
+            g.fillOval(n.tx * T + 2, n.ty * T + T - 3, 12, 5);
+        }
         for (Role r : Role.values()) {
             double[] s = shown.get(r);
             if (s != null) {
@@ -313,6 +346,17 @@ public final class TownPanel extends JPanel {
         items.sort(Comparator.comparingDouble((Item i) -> i.sortY));
         for (Item i : items) {
             g.drawImage(i.img, i.x, i.y, null);
+        }
+
+        if (hover != null) {
+            int bounce = (int) Math.round(Math.sin(animTime * 6) * 1.5);
+            int cx = hover.tx * T + T / 2;
+            int top = hover.ty * T + T - Art.CHAR_H - 8 + bounce;
+
+            g.setColor(Art.INK);
+            g.fillPolygon(new int[]{cx - 4, cx + 4, cx}, new int[]{top - 1, top - 1, top + 5}, 3);
+            g.setColor(new Color(0xF2C94C));
+            g.fillPolygon(new int[]{cx - 3, cx + 3, cx}, new int[]{top, top, top + 4}, 3);
         }
     }
 
@@ -405,19 +449,27 @@ public final class TownPanel extends JPanel {
     private void drawHud(Graphics2D g, int w, int h) {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
         FontMetrics fm = g.getFontMetrics();
-        String hint = "WASD или стрелки — ходьба";
+        String hint = "WASD или стрелки — ходьба, мышь на жителе — разговор";
         int bw = fm.stringWidth(hint) + 48;
 
         Art.panel(g, 12, 12, bw, 44, 3);
         g.setColor(Art.INK);
         g.drawString(hint, 36, 40);
 
+        if (chapter >= 0) {
+            String label = chapter == 0 ? "Пролог" : "Глава " + chapter;
+            int lw = fm.stringWidth(label) + 48;
+            Art.panel(g, w - lw - 12, 12, lw, 44, 3);
+            g.setColor(Art.INK);
+            g.drawString(label, w - lw + 12, 40);
+        }
+
         double[] s = local == null ? null : shown.get(local);
         if (s == null) {
             return;
         }
         int id = Town.nearPlace(s[0], s[1]);
-        if (id < 0) {
+        if (id < 0 || hover != null) {
             return;
         }
 
@@ -429,5 +481,129 @@ public final class TownPanel extends JPanel {
         Art.panel(g, (w - pw) / 2, h - 76, pw, 52, 3);
         g.setColor(Art.INK);
         g.drawString(name, (w - fm.stringWidth(name)) / 2, h - 43);
+    }
+
+    private void bindMouse() {
+        MouseAdapter m = new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                mouseX = e.getX();
+                mouseY = e.getY();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                mouseX = -1;
+                mouseY = -1;
+            }
+        };
+        addMouseListener(m);
+        addMouseMotionListener(m);
+    }
+
+    void hoverAt(int x, int y) {
+        mouseX = x;
+        mouseY = y;
+    }
+
+    int[] toScreen(double wx, double wy) {
+        return new int[]{(int) ((wx - lastCamX) * lastZoom), (int) ((wy - lastCamY) * lastZoom)};
+    }
+
+    private void updateHover() {
+        Npc found = null;
+        if (mouseX >= 0 && lastZoom > 0) {
+            double wx = mouseX / (double) lastZoom + lastCamX;
+            double wy = mouseY / (double) lastZoom + lastCamY;
+            for (Npc n : Npc.ALL) {
+                if (wx >= n.tx * T && wx < n.tx * T + T && wy >= n.ty * T + T - Art.CHAR_H && wy < n.ty * T + T) {
+                    found = n;
+                }
+            }
+        }
+        if (found != hover) {
+            hover = found;
+            hoverSince = animTime;
+            setCursor(Cursor.getPredefinedCursor(found != null ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+        }
+    }
+
+    private void drawDialog(Graphics2D g, int w, int h) {
+        if (hover == null) {
+            return;
+        }
+        int s = 3;
+        int pw = Math.min(w - 48, 820);
+        int ph = 196;
+        int x0 = (w - pw) / 2;
+        int y0 = h - ph - 20;
+        Art.panel(g, x0, y0, pw, ph, s);
+
+        int ps = 128;
+        int px = x0 + 4 * s + 20;
+        int py = y0 + 4 * s + 16;
+
+        g.setColor(Art.WOOD_DARK);
+        g.fillRect(px - 6, py - 6, ps + 12, ps + 12);
+        g.setColor(Art.WOOD_LIGHT);
+        g.fillRect(px - 4, py - 4, ps + 8, ps + 8);
+
+        Object old = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        g.drawImage(Art.portrait(hover), px, py, ps, ps, null);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                old == null ? RenderingHints.VALUE_INTERPOLATION_BILINEAR : old);
+
+        int tx = px + ps + 30;
+        int tw = x0 + pw - 4 * s - 20 - tx;
+
+        g.setColor(Art.INK);
+        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
+        g.drawString(hover.name, tx, py + 20);
+
+        g.setColor(Art.WOOD_MID);
+        g.setFont(new Font(Font.SANS_SERIF, Font.ITALIC, 15));
+        g.drawString(hover.title, tx, py + 42);
+
+        g.setColor(Art.INK);
+        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 18));
+        FontMetrics fm = g.getFontMetrics();
+        int left = (int) Math.min(100000, (animTime - hoverSince) * 45);
+        int y = py + 72;
+
+        for (String line : wrap(hover.line(chapter, cruelty), fm, tw)) {
+            if (left <= 0) {
+                break;
+            }
+            g.drawString(line.length() <= left ? line : line.substring(0, left), tx, y);
+            left -= line.length() + 1;
+            y += 24;
+        }
+    }
+
+    private static List<String> wrap(String text, FontMetrics fm, int width) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+
+        for (String word : text.split(" ")) {
+            String next = cur.length() == 0 ? word : cur + " " + word;
+            if (fm.stringWidth(next) > width && cur.length() > 0) {
+                lines.add(cur.toString());
+                cur = new StringBuilder(word);
+            } else {
+                cur = new StringBuilder(next);
+            }
+        }
+
+        if (cur.length() > 0) {
+            lines.add(cur.toString());
+        }
+        return lines;
     }
 }

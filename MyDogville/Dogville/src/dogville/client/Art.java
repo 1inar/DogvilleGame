@@ -1,5 +1,7 @@
 package dogville.client;
 
+import dogville.common.Look;
+import dogville.common.Npc;
 import dogville.common.Pose;
 import dogville.common.Role;
 import dogville.common.Town;
@@ -32,6 +34,7 @@ public final class Art {
     public static final Color WOOD_LIGHT = new Color(0xC58B4E);
     public static final Color PAPER = new Color(0xF7E8C4);
     public static final Color INK = new Color(0x3B2A1E);
+    public static final Color SKIN = new Color(0xF2C9A0);
 
     private static final BufferedImage[] GRASS_TILES = new BufferedImage[4];
     private static final BufferedImage[] PATH_TILES = new BufferedImage[4];
@@ -39,6 +42,9 @@ public final class Art {
     private static final BufferedImage[] TREES = new BufferedImage[3];
     private static final BufferedImage[] BUILDINGS = new BufferedImage[Town.PLACES.length];
     private static final BufferedImage[][][] CHARACTERS = new BufferedImage[Role.values().length][4][4];
+    private static final BufferedImage[][] NPC_SPRITES = new BufferedImage[Npc.ALL.length][4];
+    private static final BufferedImage[] ROLE_PORTRAITS = new BufferedImage[Role.values().length];
+    private static final BufferedImage[] NPC_PORTRAITS = new BufferedImage[Npc.ALL.length];
     private static final BufferedImage APPLE_TREE;
     private static final BufferedImage BUSH;
     private static final BufferedImage FENCE_H;
@@ -47,16 +53,14 @@ public final class Art {
     private static final BufferedImage GATE;
 
     static {
-            for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             GRASS_TILES[i] = makeGrass(i);
             PATH_TILES[i] = makePath(i);
         }
-            for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 3; i++) {
             WATER_TILES[i] = makeWater(i);
             TREES[i] = makeTree(i, false);
         }
-
-
         APPLE_TREE = makeTree(0, true);
         BUSH = makeBush();
         FENCE_H = makeFence(true, false);
@@ -72,8 +76,17 @@ public final class Art {
         for (Role r : Role.values()) {
             for (Pose.Facing f : Pose.Facing.values()) {
                 for (int frame = 0; frame < 4; frame++) {
-                    CHARACTERS[r.ordinal()][f.ordinal()][frame] = makeCharacter(r, f, frame);
+                    CHARACTERS[r.ordinal()][f.ordinal()][frame] = makeCharacter(lookOf(r), f, frame);
                 }
+            }
+        }
+        for (Role r : Role.values()) {
+            ROLE_PORTRAITS[r.ordinal()] = makePortrait(lookOf(r));
+        }
+        for (Npc n : Npc.ALL) {
+            NPC_PORTRAITS[n.id] = makePortrait(n.look);
+            for (Pose.Facing f : Pose.Facing.values()) {
+                NPC_SPRITES[n.id][f.ordinal()] = makeCharacter(n.look, f, 0);
             }
         }
     }
@@ -94,9 +107,8 @@ public final class Art {
     }
 
     public static BufferedImage tree(int variant) {
-         return TREES[variant];
+        return TREES[variant];
     }
-
 
     public static BufferedImage appleTree() {
         return APPLE_TREE;
@@ -130,6 +142,29 @@ public final class Art {
         return CHARACTERS[role.ordinal()][facing.ordinal()][frame];
     }
 
+    public static Look lookOf(Role role) {
+        switch (role) {
+            case GRACE:
+                return new Look(role.hair, role.color, SKIN).skirt().longHair();
+            case TOM:
+                return new Look(role.hair, role.color, new Color(0x4A5A7A));
+            default:
+                return new Look(role.hair, role.color, new Color(0x4A5A7A)).cap(0x8B5A2B);
+        }
+    }
+
+    public static BufferedImage portrait(Role role) {
+        return ROLE_PORTRAITS[role.ordinal()];
+    }
+
+    public static BufferedImage portrait(Npc npc) {
+        return NPC_PORTRAITS[npc.id];
+    }
+
+    public static BufferedImage npcSprite(Npc npc, Pose.Facing facing) {
+        return NPC_SPRITES[npc.id][facing.ordinal()];
+    }
+
     public static void panel(Graphics2D g, int x, int y, int w, int h, int s) {
         fill(g, WOOD_DARK, x, y, w, h);
         fill(g, WOOD_MID, x + s, y + s, w - 2 * s, h - 2 * s);
@@ -143,7 +178,7 @@ public final class Art {
     }
 
     private static BufferedImage image(int w, int h) {
-            return new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        return new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
     }
 
     private static void fill(Graphics2D g, Color c, int x, int y, int w, int h) {
@@ -156,6 +191,7 @@ public final class Art {
         int h = im.getHeight();
         int[] src = new int[w * h];
         im.getRGB(0, 0, w, h, src, 0, w);
+
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
                 if ((src[y * w + x] >>> 24) != 0) {
@@ -177,12 +213,14 @@ public final class Art {
         Graphics2D g = im.createGraphics();
         fill(g, GRASS, 0, 0, T, T);
         Random r = new Random(100 + v);
+
         for (int i = 0; i < 7; i++) {
             fill(g, GRASS_DARK, r.nextInt(T - 1), 1 + r.nextInt(T - 2), 1, 2);
         }
         for (int i = 0; i < 5; i++) {
             fill(g, GRASS_LIGHT, r.nextInt(T), r.nextInt(T), 1, 1);
         }
+
         if (v == 3) {
             fill(g, new Color(0xFFF2A8), 4, 5, 2, 2);
             fill(g, new Color(0xF28CB1), 10, 10, 2, 2);
@@ -191,11 +229,12 @@ public final class Art {
         return im;
     }
 
-     private static BufferedImage makePath(int v) {
+    private static BufferedImage makePath(int v) {
         BufferedImage im = image(T, T);
         Graphics2D g = im.createGraphics();
         fill(g, DIRT, 0, 0, T, T);
         Random r = new Random(200 + v);
+
         for (int i = 0; i < 9; i++) {
             fill(g, DIRT_DARK, r.nextInt(T - 2), r.nextInt(T), 2, 1);
         }
@@ -215,6 +254,7 @@ public final class Art {
         fill(g, WATER, 0, 0, T, T);
         fill(g, WATER_DEEP, 2, 12, 5, 2);
         fill(g, WATER_DEEP, 10, 4, 4, 2);
+
         for (int k = 0; k < 3; k++) {
             int x = (k * 6 + f * 3) % 13;
             int y = 2 + k * 5;
@@ -231,15 +271,18 @@ public final class Art {
         Color[] light = {new Color(0x5AAE4A), new Color(0x68B957), new Color(0x4FA66A)};
         BufferedImage im = image(T, 2 * T);
         Graphics2D g = im.createGraphics();
+
         fill(g, new Color(0x4E3420), 6, 20, 4, 11);
         fill(g, new Color(0x6B4A2B), 6, 20, 2, 11);
         fill(g, new Color(0x4E3420), 4, 29, 8, 2);
+
         g.setColor(dark[v]);
         g.fillOval(1, 2, 14, 20);
         g.setColor(mid[v]);
         g.fillOval(2, 2, 12, 17);
         g.setColor(light[v]);
         g.fillOval(4, 3, 6, 6);
+
         if (apples) {
             int[][] spots = {{3, 9}, {10, 7}, {6, 14}, {11, 13}, {8, 5}};
             for (int[] a : spots) {
@@ -255,12 +298,14 @@ public final class Art {
     private static BufferedImage makeBush() {
         BufferedImage im = image(T, T);
         Graphics2D g = im.createGraphics();
+
         g.setColor(new Color(0x2F7230));
         g.fillOval(1, 5, 14, 11);
         g.setColor(new Color(0x3E8E3A));
         g.fillOval(2, 4, 12, 10);
         g.setColor(new Color(0x5AAE4A));
         g.fillOval(4, 5, 5, 3);
+
         int[][] berries = {{4, 8}, {9, 7}, {7, 11}, {11, 10}};
         for (int[] b : berries) {
             fill(g, new Color(0xE3D98A), b[0], b[1], 2, 2);
@@ -277,6 +322,7 @@ public final class Art {
         Color wood = new Color(0xB07A40);
         Color dark = new Color(0x7C5226);
         Color light = new Color(0xD29A5C);
+
         if (horizontal && !vertical) {
             fill(g, dark, 0, 6, T, 3);
             fill(g, wood, 0, 6, T, 2);
@@ -305,6 +351,7 @@ public final class Art {
         Color wood = new Color(0xB07A40);
         Color dark = new Color(0x7C5226);
         Color light = new Color(0xD29A5C);
+
         for (int x : new int[]{0, 12}) {
             fill(g, dark, x, 2, 4, 13);
             fill(g, wood, x, 2, 3, 12);
@@ -320,6 +367,7 @@ public final class Art {
         BufferedImage im = image(w, h);
         Graphics2D g = im.createGraphics();
         int doorX = (p.ix - p.tx) * T;
+
         if (p.kind == Town.Kind.CAVE) {
             drawCave(g, w, h, doorX);
         } else {
@@ -331,12 +379,7 @@ public final class Art {
     }
 
     private static void drawHouse(Graphics2D g, int id, int w, int h, int doorX) {
-        Color roof;
-        Color roofDark;
-        Color roofLight;
-        Color wall;
-        Color wallDark;
-        Color trim;
+        Color roof, roofDark, roofLight, wall, wallDark, trim;
         switch (id) {
             case Town.MISSION:
                 roof = new Color(0x3F6FA8);
@@ -347,11 +390,9 @@ public final class Art {
                 trim = new Color(0x7A6A55);
                 break;
             case Town.STORE:
-
                 roof = new Color(0x8C5A3C);
                 roofDark = new Color(0x6E4329);
                 roofLight = new Color(0xA9764F);
-
                 wall = new Color(0xC99A63);
                 wallDark = new Color(0xB0824E);
                 trim = new Color(0x5C3A1E);
@@ -366,12 +407,13 @@ public final class Art {
         }
         int rh = h - 2 * T;
 
-            fill(g, wall, 0, rh, w, 2 * T);
+        fill(g, wall, 0, rh, w, 2 * T);
         for (int x = 3; x < w; x += 4) {
             fill(g, wallDark, x, rh + 3, 1, 2 * T - 6);
         }
         fill(g, new Color(0x8E8A80), 0, h - 3, w, 3);
         fill(g, new Color(0xA8A49A), 0, h - 3, w, 1);
+
         for (int cx : new int[]{doorX - 22, doorX + 26}) {
             if (cx >= 4 && cx + 12 <= w - 4) {
                 drawWindow(g, cx, rh + 8, trim, id == Town.TOM);
@@ -382,6 +424,7 @@ public final class Art {
         fill(g, new Color(0x7A4E2A), doorX + 4, h - 15, 3, 14);
         fill(g, new Color(0x7A4E2A), doorX + 9, h - 15, 3, 14);
         fill(g, new Color(0xF2C94C), doorX + 11, h - 8, 2, 2);
+
         if (id == Town.MISSION) {
             fill(g, trim, doorX + 7, rh + 3, 2, 8);
             fill(g, trim, doorX + 4, rh + 6, 8, 2);
@@ -423,6 +466,7 @@ public final class Art {
         fill(g, new Color(0xEAF6FC), x + 1, y + 1, 3, 3);
         fill(g, trim, x + 5, y, 2, 10);
         fill(g, trim, x, y + 4, 12, 2);
+
         if (shutters) {
             fill(g, new Color(0x4F7F45), x - 4, y - 1, 3, 12);
             fill(g, new Color(0x4F7F45), x + 13, y - 1, 3, 12);
@@ -435,6 +479,7 @@ public final class Art {
         g.fill(shape);
         g.setClip(shape);
         Random r = new Random(7);
+
         for (int i = 0; i < 80; i++) {
             int k = r.nextInt(3);
             Color c;
@@ -449,6 +494,7 @@ public final class Art {
         }
         fill(g, new Color(0x9A9AA4), 8, 1, w - 16, 2);
         g.setClip(null);
+
         int x0 = doorX - 4;
         g.setColor(new Color(0x1E1A22));
         g.fillRoundRect(x0, h - 30, 24, 44, 14, 14);
@@ -459,16 +505,17 @@ public final class Art {
         fill(g, new Color(0xF2C94C), x0 + 20, h - 28, 2, 3);
     }
 
-    private static BufferedImage makeCharacter(Role role, Pose.Facing f, int frame) {
+    private static BufferedImage makeCharacter(Look look, Pose.Facing f, int frame) {
         BufferedImage im = image(CHAR_W, CHAR_H);
         Graphics2D g = im.createGraphics();
-        Color skin = new Color(0xF2C9A0);
-        Color skinDark = new Color(0xD9A57B);
-        Color hair = role.hair;
-        Color shirt = role.color;
+        Color skin = look.skin;
+        Color skinDark = look.skin.darker();
+        Color hair = look.hair;
+        Color shirt = look.shirt;
         Color shirtDark = shirt.darker();
-        Color pants = role == Role.GRACE ? skin : new Color(0x4A5A7A);
+        Color pants = look.pants;
         Color shoes = new Color(0x4A3224);
+        Color rim = new Color(0x5B4A3A);
         boolean side = f == Pose.Facing.LEFT || f == Pose.Facing.RIGHT;
         int legA = frame == 1 ? -1 : 0;
         int legB = frame == 3 ? -1 : 0;
@@ -491,7 +538,7 @@ public final class Art {
         if (!side) {
             fill(g, shirt, 4, 10, 8, 7);
             fill(g, shirtDark, 4, 15, 8, 2);
-            if (role == Role.GRACE) {
+            if (look.skirt) {
                 fill(g, shirt, 3, 14, 10, 4);
                 fill(g, shirtDark, 3, 17, 10, 1);
             }
@@ -502,7 +549,7 @@ public final class Art {
         } else {
             fill(g, shirt, 5, 10, 6, 7);
             fill(g, shirtDark, 5, 15, 6, 2);
-            if (role == Role.GRACE) {
+            if (look.skirt) {
                 fill(g, shirt, 4, 14, 8, 4);
                 fill(g, shirtDark, 4, 17, 8, 1);
             }
@@ -535,7 +582,8 @@ public final class Art {
                 fill(g, INK, 10, 6, 1, 2);
                 fill(g, skinDark, 11, 8, 1, 1);
         }
-            if (role == Role.GRACE) {
+
+        if (look.longHair) {
             switch (f) {
                 case DOWN:
                     fill(g, hair, 3, 4, 1, 8);
@@ -549,30 +597,177 @@ public final class Art {
                     break;
                 default:
                     fill(g, hair, 4, 9, 4, 4);
-                }
+            }
         }
-        if (role == Role.CHUCK) {
-            Color cap = new Color(0x8B5A2B);
-            Color brim = new Color(0x6A421E);
 
-            fill(g, cap, 4, 1, 8, 3);
+        if (look.cap != null) {
+            Color brim = look.cap.darker();
+            fill(g, look.cap, 4, 1, 8, 3);
             switch (f) {
                 case DOWN:
                     fill(g, brim, 4, 4, 8, 1);
                     break;
                 case LEFT:
                     fill(g, brim, 2, 4, 5, 1);
-
                     break;
                 case RIGHT:
-                        fill(g, brim, 9, 4, 5, 1);
+                    fill(g, brim, 9, 4, 5, 1);
                     break;
                 default:
                     break;
             }
         }
-            g.dispose();
-            outline(im, OUTLINE);
-            return im;
+
+        if (look.glasses || look.darkGlasses) {
+            switch (f) {
+                case DOWN:
+                    if (look.darkGlasses) {
+                        fill(g, INK, 5, 6, 6, 2);
+                    } else {
+                        for (int x : new int[]{5, 8}) {
+                            fill(g, rim, x, 5, 3, 1);
+                            fill(g, rim, x, 8, 3, 1);
+                            fill(g, rim, x, 6, 1, 2);
+                            fill(g, rim, x + 2, 6, 1, 2);
+                        }
+                    }
+                    break;
+                case LEFT:
+                    if (look.darkGlasses) {
+                        fill(g, INK, 4, 6, 3, 2);
+                        fill(g, INK, 7, 6, 3, 1);
+                    } else {
+                        fill(g, rim, 4, 5, 3, 1);
+                        fill(g, rim, 4, 8, 3, 1);
+                        fill(g, rim, 4, 6, 1, 2);
+                        fill(g, rim, 6, 6, 1, 2);
+                        fill(g, rim, 7, 6, 3, 1);
+                    }
+                    break;
+                case RIGHT:
+                    if (look.darkGlasses) {
+                        fill(g, INK, 9, 6, 3, 2);
+                        fill(g, INK, 6, 6, 3, 1);
+                    } else {
+                        fill(g, rim, 9, 5, 3, 1);
+                        fill(g, rim, 9, 8, 3, 1);
+                        fill(g, rim, 9, 6, 1, 2);
+                        fill(g, rim, 11, 6, 1, 2);
+                        fill(g, rim, 6, 6, 3, 1);
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (look.mustache) {
+            switch (f) {
+                case DOWN:
+                    fill(g, hair, 6, 8, 4, 1);
+                    break;
+                case LEFT:
+                    fill(g, hair, 4, 8, 2, 1);
+                    break;
+                case RIGHT:
+                    fill(g, hair, 10, 8, 2, 1);
+                    break;
+                default:
+                    break;
+            }
+        }
+        g.dispose();
+        outline(im, OUTLINE);
+        return im;
+    }
+
+    private static BufferedImage makePortrait(Look look) {
+        BufferedImage im = image(32, 32);
+        Graphics2D g = im.createGraphics();
+        Color skin = look.skin;
+        Color skinDark = look.skin.darker();
+        Color hair = look.hair;
+
+        fill(g, new Color(0xD9C48F), 0, 0, 32, 32);
+        fill(g, new Color(0xE6D3A1), 0, 0, 32, 20);
+        fill(g, new Color(0xEFE0B4), 0, 0, 32, 9);
+
+        if (look.longHair) {
+            g.setColor(hair);
+            g.fillOval(5, 4, 22, 24);
+            fill(g, hair, 6, 14, 20, 14);
+        }
+
+        g.setColor(look.shirt);
+        g.fillOval(1, 25, 30, 18);
+        fill(g, look.shirt.darker(), 11, 25, 10, 2);
+        fill(g, skinDark, 13, 20, 6, 7);
+        fill(g, skin, 13, 20, 6, 5);
+
+        g.setColor(skin);
+        g.fillOval(8, 5, 16, 19);
+        fill(g, skin, 7, 14, 2, 4);
+        fill(g, skin, 23, 14, 2, 4);
+        fill(g, skinDark, 7, 15, 1, 2);
+        fill(g, skinDark, 24, 15, 1, 2);
+
+        g.setColor(hair);
+        g.fillArc(7, 3, 18, 16, 0, 180);
+        fill(g, hair, 7, 10, 2, 6);
+        fill(g, hair, 23, 10, 2, 6);
+        fill(g, hair, 9, 9, 14, 2);
+
+        if (look.cap != null) {
+            fill(g, look.cap, 7, 4, 18, 6);
+            fill(g, look.cap.brighter(), 9, 4, 6, 1);
+            fill(g, look.cap.darker(), 5, 10, 22, 2);
+        }
+
+        Color eyeWhite = new Color(0xFBF7EC);
+        fill(g, eyeWhite, 11, 14, 4, 3);
+        fill(g, eyeWhite, 17, 14, 4, 3);
+        fill(g, INK, 12, 14, 2, 3);
+        fill(g, INK, 18, 14, 2, 3);
+        fill(g, eyeWhite, 12, 14, 1, 1);
+        fill(g, eyeWhite, 18, 14, 1, 1);
+
+        Color brow = hair.darker();
+        fill(g, brow, 11, 12, 4, 1);
+        fill(g, brow, 17, 12, 4, 1);
+        fill(g, skinDark, 15, 17, 2, 2);
+        fill(g, new Color(0xE9A58C), 10, 18, 2, 1);
+        fill(g, new Color(0xE9A58C), 20, 18, 2, 1);
+        fill(g, new Color(0xB5524A), 14, 21, 4, 1);
+        fill(g, new Color(0xC9736A), 15, 22, 2, 1);
+
+        if (look.glasses) {
+            Color rim = new Color(0x5B4A3A);
+            for (int x : new int[]{10, 16}) {
+                fill(g, rim, x, 13, 6, 1);
+                fill(g, rim, x, 17, 6, 1);
+                fill(g, rim, x, 14, 1, 3);
+                fill(g, rim, x + 5, 14, 1, 3);
+            }
+            fill(g, rim, 15, 14, 2, 1);
+        }
+
+        if (look.darkGlasses) {
+            fill(g, INK, 10, 13, 12, 4);
+            fill(g, new Color(0x5E6B78), 11, 14, 2, 1);
+            fill(g, new Color(0x5E6B78), 17, 14, 2, 1);
+        }
+
+        if (look.mustache) {
+            fill(g, hair, 12, 19, 8, 2);
+            fill(g, hair.darker(), 12, 20, 8, 1);
+        }
+
+        fill(g, OUTLINE, 0, 0, 32, 1);
+        fill(g, OUTLINE, 0, 31, 32, 1);
+        fill(g, OUTLINE, 0, 0, 1, 32);
+        fill(g, OUTLINE, 31, 0, 1, 32);
+
+        g.dispose();
+        return im;
     }
 }
