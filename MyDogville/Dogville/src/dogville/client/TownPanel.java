@@ -118,6 +118,18 @@ public final class TownPanel extends JPanel {
     public Pose pose(Role role) {
         return target.get(role);
     }
+    public void removePose(Role role) {
+        target.remove(role);
+        shown.remove(role);
+    }
+
+    public void clear() {
+        target.clear();
+        shown.clear();
+        held.clear();
+        lastDx = 0;
+        lastDy = 0;
+    }
 
     public void setStory(int chapter, int cruelty) {
         this.chapter = chapter;
