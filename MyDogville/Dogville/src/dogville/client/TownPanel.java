@@ -42,6 +42,9 @@ public final class TownPanel extends JPanel {
     public interface Updater {
         void update(double dt);
     }
+    public interface Overlay {
+        void paint(Graphics2D g, int w, int h);
+    }
 
     private static final int T = Town.TILE;
 
@@ -66,6 +69,7 @@ public final class TownPanel extends JPanel {
     private Role local;
     private InputListener inputListener;
     private Updater updater;
+    private Overlay overlay;
     private double animTime;
     private long lastNanos;
     private int lastDx, lastDy;
@@ -109,6 +113,19 @@ public final class TownPanel extends JPanel {
 
     public void setUpdater(Updater u) {
         this.updater = u;
+    }
+    public void setOverlay(Overlay o) {
+        this.overlay = o;
+    }
+
+    public void bindKey(int code, Runnable action) {
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(code, 0), "key" + code);
+        getActionMap().put("key" + code, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                action.run();
+            }
+        });
     }
 
     public void setPose(Role role, Pose pose) {
@@ -262,6 +279,7 @@ public final class TownPanel extends JPanel {
         drawNames(g, zoom, camX, camY);
         drawHud(g, w, h);
         drawDialog(g, w, h);
+        if (overlay != null) overlay.paint(g, w, h);
         g.dispose();
     }
 

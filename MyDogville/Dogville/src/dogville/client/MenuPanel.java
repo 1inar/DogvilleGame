@@ -30,7 +30,7 @@ import java.awt.RenderingHints;
 
 public final class MenuPanel extends JPanel {
     public interface Actions {
-        void host(String name, Role role, int port, boolean solo);
+        void host(String name, Role role, int port, boolean solo, boolean fast);
 
         void join(String name, Role role, String host, int port);
 
@@ -49,6 +49,7 @@ public final class MenuPanel extends JPanel {
     private final JTextField portField = new JTextField("5000", 6);
     private final JComboBox<String> roleBox = new JComboBox<>();
     private final JCheckBox soloBox = new JCheckBox("Тестовый режим: начать без всех троих");
+    private final JCheckBox fastBox = new JCheckBox("Быстрый режим для показа (раунды по 12 секунд)");
     private final JLabel connectStatus = new JLabel(" ");
     private final JButton hostButton = new JButton("Создать игру");
     private final JButton joinButton = new JButton("Подключиться");
@@ -108,18 +109,22 @@ public final class MenuPanel extends JPanel {
         soloBox.setOpaque(false);
         p.add(soloBox, c);
 
-        JPanel buttons = new JPanel();
+        style(fastBox);
+        fastBox.setOpaque(false);
+        c.gridy = 5;
+        p.add(fastBox, c);
 
+        JPanel buttons = new JPanel();
         buttons.setOpaque(false);
         buttons.add(styled(hostButton));
         buttons.add(styled(joinButton));
-        c.gridy = 5;
+        c.gridy = 6;
         p.add(buttons, c);
 
         style(connectStatus);
 
         connectStatus.setForeground(new Color(0x9A2A1E));
-        c.gridy = 6;
+        c.gridy = 7;
         p.add(connectStatus, c);
 
         hostButton.addActionListener(e -> {
@@ -129,7 +134,7 @@ public final class MenuPanel extends JPanel {
             }
             setBusy(true);
             setStatus("Запускаем сервер…");
-            actions.host(name(), role(), port, soloBox.isSelected());
+            actions.host(name(), role(), port, soloBox.isSelected(), fastBox.isSelected());
         });
 
         joinButton.addActionListener(e -> {
