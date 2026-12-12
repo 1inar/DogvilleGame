@@ -1,6 +1,6 @@
 package dogville.common;
 
-import java.awt.Color;
+import java.awt.*;
 
 public final class Look {
     public final Color hair;

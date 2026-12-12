@@ -1,17 +1,13 @@
 package dogville.client;
 
+import dogville.common.*;
 import dogville.common.Action;
-import dogville.common.Msg;
-import dogville.common.MsgType;
-import dogville.common.Pose;
-import dogville.common.Role;
-import dogville.common.Town;
 import dogville.server.GameEngine;
 import dogville.server.GameServer;
+import dogville.client.town.TownPanel;
 
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
-import java.awt.CardLayout;
+import javax.swing.*;
+import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.net.Inet4Address;

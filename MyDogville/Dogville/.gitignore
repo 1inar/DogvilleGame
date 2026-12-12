@@ -1,31 +1,65 @@
-### IntelliJ IDEA ###
-.idea/
-*.iml
-*.ipr
-*.iws
-out/
 
-### Eclipse ###
-.classpath
-.project
-.settings/
 
-### VS Code ###
-.vscode/
+# Maven
 
-### Java ###
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+.buildNumber
+
+# Maven Wrapper: сохраняем необходимые файлы
+!.mvn/wrapper/maven-wrapper.jar
+
+# Java
 *.class
 *.log
 hs_err_pid*
 replay_pid*
 
-### ОС ###
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+
+# Eclipse
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# VS Code
+
+.vscode/
+
+
+# Kotlin
+.kotlin/
+
+# Operating systems
 .DS_Store
 Thumbs.db
-desktop.ini
+Desktop.ini
 
-### Прочее ###
-*.bak
+
+# Temporary files
 *.tmp
+*.bak
 *.swp
 *~

@@ -1,6 +1,6 @@
 package dogville.common;
 
-import java.awt.Color;
+import java.awt.*;
 
 public enum Role {
     GRACE("Грейс", new Color(0xF2E6C9), new Color(0xD9A441)),

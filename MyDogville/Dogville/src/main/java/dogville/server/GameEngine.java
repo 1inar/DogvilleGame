@@ -1,19 +1,8 @@
 package dogville.server;
 
-import dogville.common.Action;
-import dogville.common.Msg;
-import dogville.common.MsgType;
-import dogville.common.Pose;
-import dogville.common.Role;
-import dogville.common.Town;
+import dogville.common.*;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.EnumSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
@@ -459,7 +448,7 @@ public final class GameEngine implements ClientHandler.Listener {
         StringBuilder voters = new StringBuilder();
 
         for (Role r : v.voters) {
-            if (!voters.isEmpty()) {
+            if (voters.length() > 0) {
                 voters.append(',');
             }
             voters.append(r.name());

@@ -1,20 +1,21 @@
 package dogville.client;
 
+import dogville.client.art.Art;
+import dogville.client.town.TownPanel;
 import dogville.common.Action;
 import dogville.common.Msg;
 import dogville.common.Pose;
 import dogville.common.Role;
 
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+
+import static dogville.client.art.Palette.*;
+
 
 public final class StoryView implements TownPanel.Overlay {
     private static final long LOG_NANOS = 16_000_000_000L;
@@ -53,7 +54,6 @@ public final class StoryView implements TownPanel.Overlay {
     private Msg ending;
 
     public StoryView(Function<Role, Pose> poses) {
-
         this.poses = poses;
     }
 
@@ -220,7 +220,7 @@ public final class StoryView implements TownPanel.Overlay {
         bar(g, tx, ty + 30, "Достоинство", dignity, new Color(0x4C9A45));
         bar(g, tx, ty + 60, "Тревога", alarm, new Color(0x4F6FB0));
 
-        g.setColor(Art.INK);
+        g.setColor(INK);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         StringBuilder sb = new StringBuilder("Очки: ");
         for (Role r : Role.values()) {
@@ -231,14 +231,14 @@ public final class StoryView implements TownPanel.Overlay {
     }
 
     private void bar(Graphics2D g, int x, int y, String label, int value, Color c) {
-        g.setColor(Art.INK);
+        g.setColor(INK);
         g.drawString(label, x, y);
 
         int bx = x + 104;
         int bw = 150;
         int val = Math.max(0, Math.min(100, value));
 
-        g.setColor(Art.WOOD_DARK);
+        g.setColor(WOOD_DARK);
         g.fillRect(bx - 2, y - 13, bw + 4, 18);
         g.setColor(new Color(0xD9C48F));
         g.fillRect(bx, y - 11, bw, 14);
@@ -248,9 +248,7 @@ public final class StoryView implements TownPanel.Overlay {
         g.fillRect(bx, y - 11, bw * val / 100, 4);
     }
 
-
     private void drawGoal(Graphics2D g, int x, int y) {
-
         if (goal.isEmpty()) {
             return;
         }
@@ -260,12 +258,11 @@ public final class StoryView implements TownPanel.Overlay {
         int ph = 66 + lines.size() * 17;
 
         Art.panel(g, x, y, 310, ph, 3);
-        g.setColor(Art.WOOD_MID);
+        g.setColor(WOOD_MID);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         g.drawString("Твоя тайная цель", x + 24, y + 32);
 
-        g.setColor(Art.INK);
-
+        g.setColor(INK);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
         int ly = y + 52;
         for (String l : lines) {
@@ -282,9 +279,8 @@ public final class StoryView implements TownPanel.Overlay {
         int pw = fm.stringWidth(text) + 48;
 
         Art.panel(g, w - pw - 12, 64, pw, 44, 3);
-        g.setColor(secs <= 10 ? new Color(0xB03020) : Art.INK);
+        g.setColor(secs <= 10 ? new Color(0xB03020) : INK);
         g.drawString(text, w - pw + 12, 92);
-
     }
 
     private void drawActions(Graphics2D g, int w, int y) {
@@ -295,7 +291,7 @@ public final class StoryView implements TownPanel.Overlay {
         int x = w - pw - 12;
 
         Art.panel(g, x, y, pw, ph, 3);
-        g.setColor(Art.WOOD_MID);
+        g.setColor(WOOD_MID);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
         g.drawString("Что делает " + me.title + "? (клавиши 1–" + list.size() + ")", x + 24, y + 34);
 
@@ -313,7 +309,7 @@ public final class StoryView implements TownPanel.Overlay {
                 g.fillRect(x + 20, ry, pw - 40, rowH - 4);
             }
 
-            g.setColor(ok ? Art.INK : new Color(0x9A8A6A));
+            g.setColor(ok ? INK : new Color(0x9A8A6A));
             g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
             g.drawString((i + 1) + ". " + a.label, x + 28, ry + 17);
 
@@ -335,7 +331,7 @@ public final class StoryView implements TownPanel.Overlay {
         int x = Math.max(12, (w - 342 - pw) / 2);
 
         Art.panel(g, x, y, pw, 46, 3);
-        g.setColor(toastBad ? new Color(0xB03020) : Art.INK);
+        g.setColor(toastBad ? new Color(0xB03020) : INK);
         g.drawString(toast, x + 28, y + 30);
     }
 
@@ -359,11 +355,11 @@ public final class StoryView implements TownPanel.Overlay {
         int ph = 56 + lines.size() * 20;
         Art.panel(g, x, 64, pw, ph, 3);
 
-        g.setColor(Art.WOOD_MID);
+        g.setColor(WOOD_MID);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         g.drawString("В городе", x + 24, 92);
 
-        g.setColor(Art.INK);
+        g.setColor(INK);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
         int ly = 114;
         for (String l : lines) {
@@ -378,7 +374,6 @@ public final class StoryView implements TownPanel.Overlay {
     }
 
     private void drawIntro(Graphics2D g, int w, int h) {
-
         dim(g, w, h);
         int pw = Math.min(w - 80, 760);
 
@@ -390,11 +385,11 @@ public final class StoryView implements TownPanel.Overlay {
 
         Art.panel(g, x, y, pw, ph, 4);
 
-        g.setColor(Art.WOOD_MID);
+        g.setColor(WOOD_MID);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
         g.drawString("Глава " + chapter + " из " + chapters, x + 40, y + 52);
 
-        g.setColor(Art.INK);
+        g.setColor(INK);
         g.setFont(new Font(Font.SERIF, Font.BOLD, 38));
         g.drawString(chapterTitle, x + 40, y + 100);
 
@@ -416,17 +411,16 @@ public final class StoryView implements TownPanel.Overlay {
         Art.panel(g, x, y, pw, ph, 4);
 
         long secs = Math.max(0, (voteEnd - now) / 1_000_000_000L);
-        g.setColor(Art.WOOD_MID);
+        g.setColor(WOOD_MID);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
         g.drawString("Голосование · осталось " + secs + " с", x + 40, y + 52);
 
-        g.setColor(Art.INK);
+        g.setColor(INK);
         g.setFont(new Font(Font.SERIF, Font.BOLD, 26));
         FontMetrics fm = g.getFontMetrics();
         int ly = y + 94;
         for (String l : wrap(voteQuestion, fm, pw - 80)) {
             g.drawString(l, x + 40, ly);
-
             ly += 34;
         }
 
@@ -437,13 +431,13 @@ public final class StoryView implements TownPanel.Overlay {
                 g.setColor(new Color(0xF2C94C));
                 g.fillRect(x + 36, ly - 24, pw - 72, 36);
             }
-            g.setColor(voteMine ? Art.INK : new Color(0x9A8A6A));
+            g.setColor(voteMine ? INK : new Color(0x9A8A6A));
             g.drawString((i + 1) + ". " + voteOptions[i], x + 48, ly);
             ly += 46;
         }
 
         g.setFont(new Font(Font.SANS_SERIF, Font.ITALIC, 15));
-        g.setColor(Art.WOOD_MID);
+        g.setColor(WOOD_MID);
         g.drawString(voteMine ? "Нажми 1 или 2. Выбор можно менять до конца времени." : "В этом голосовании решают другие. Ждём.",
                 x + 40, y + ph - 34);
     }
@@ -457,11 +451,11 @@ public final class StoryView implements TownPanel.Overlay {
 
         Art.panel(g, x, y, pw, ph, 4);
 
-        g.setColor(Art.WOOD_MID);
+        g.setColor(WOOD_MID);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
         g.drawString("Финал", x + 40, y + 52);
 
-        g.setColor(Art.INK);
+        g.setColor(INK);
         g.setFont(new Font(Font.SERIF, Font.BOLD, 36));
         g.drawString(ending.get("title", ""), x + 40, y + 98);
 
@@ -486,7 +480,7 @@ public final class StoryView implements TownPanel.Overlay {
             ly += 22;
 
             g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
-            g.setColor(Art.INK);
+            g.setColor(INK);
             for (String l : wrap(ending.get("goal_" + r.name(), ""), g.getFontMetrics(), pw - 100)) {
                 g.drawString(l, x + 60, ly);
                 ly += 17;
@@ -512,7 +506,7 @@ public final class StoryView implements TownPanel.Overlay {
 
         for (String word : text.split(" ")) {
             String next = cur.length() == 0 ? word : cur + " " + word;
-            if (fm.stringWidth(next) > width && !cur.isEmpty()) {
+            if (fm.stringWidth(next) > width && cur.length() > 0) {
                 lines.add(cur.toString());
                 cur = new StringBuilder(word);
             } else {
@@ -520,7 +514,7 @@ public final class StoryView implements TownPanel.Overlay {
             }
         }
 
-        if (!cur.isEmpty()) {
+        if (cur.length() > 0) {
             lines.add(cur.toString());
         }
         return lines;

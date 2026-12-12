@@ -1,32 +1,14 @@
 package dogville.client;
 
+import dogville.client.art.Art;
+import dogville.client.art.Palette;
 import dogville.common.Msg;
 import dogville.common.Role;
 
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.Icon;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.awt.RenderingHints;
+import javax.swing.*;
+import java.awt.*;
+
+import static dogville.client.art.Palette.*;
 
 public final class MenuPanel extends JPanel {
     public interface Actions {
@@ -35,7 +17,6 @@ public final class MenuPanel extends JPanel {
         void join(String name, Role role, String host, int port);
 
         void ready(boolean on);
-
     }
 
     private static final Font FONT = new Font(Font.SANS_SERIF, Font.BOLD, 16);
@@ -69,11 +50,11 @@ public final class MenuPanel extends JPanel {
         }
 
         JPanel card = new JPanel(new BorderLayout());
-        card.setBackground(Art.PAPER);
+        card.setBackground(PAPER);
         card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Art.WOOD_DARK, 6),
+                BorderFactory.createLineBorder(WOOD_DARK, 6),
                 BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(Art.WOOD_LIGHT, 4),
+                        BorderFactory.createLineBorder(WOOD_LIGHT, 4),
                         BorderFactory.createEmptyBorder(18, 24, 18, 24))));
 
         body.setOpaque(false);
@@ -122,7 +103,6 @@ public final class MenuPanel extends JPanel {
         p.add(buttons, c);
 
         style(connectStatus);
-
         connectStatus.setForeground(new Color(0x9A2A1E));
         c.gridy = 7;
         p.add(connectStatus, c);
@@ -141,7 +121,6 @@ public final class MenuPanel extends JPanel {
             Integer port = port();
             if (port == null) {
                 return;
-
             }
             String host = hostField.getText().trim();
             if (host.isEmpty()) {
@@ -162,7 +141,7 @@ public final class MenuPanel extends JPanel {
 
         JLabel title = new JLabel("Ждём остальных жителей");
         title.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
-        title.setForeground(Art.INK);
+        title.setForeground(INK);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.add(title);
         p.add(Box.createVerticalStrut(12));
@@ -176,7 +155,6 @@ public final class MenuPanel extends JPanel {
             roleLabels[r.ordinal()] = l;
             p.add(l);
             p.add(Box.createVerticalStrut(8));
-
         }
 
         p.add(Box.createVerticalStrut(6));
@@ -194,7 +172,7 @@ public final class MenuPanel extends JPanel {
         readyButton.setAlignmentX(Component.LEFT_ALIGNMENT);
         p.add(readyButton);
 
-            readyButton.addActionListener(e -> {
+        readyButton.addActionListener(e -> {
             readyOn = !readyOn;
             readyButton.setText(readyOn ? "Не готов" : "Готов");
             actions.ready(readyOn);
@@ -221,25 +199,22 @@ public final class MenuPanel extends JPanel {
 
     private static void style(JComponent c) {
         c.setFont(FONT);
-        c.setForeground(Art.INK);
+        c.setForeground(INK);
     }
 
     private static JButton styled(JButton b) {
-
         style(b);
         b.setFocusPainted(false);
         b.setContentAreaFilled(false);
         b.setOpaque(true);
-        b.setBackground(Art.WOOD_LIGHT);
-
+        b.setBackground(WOOD_LIGHT);
         b.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Art.WOOD_DARK, 3),
+                BorderFactory.createLineBorder(WOOD_DARK, 3),
                 BorderFactory.createEmptyBorder(8, 18, 8, 18)));
         return b;
     }
 
     private String name() {
-
         String n = nameField.getText().trim();
         return n.isEmpty() ? role().title : n;
     }
@@ -247,7 +222,6 @@ public final class MenuPanel extends JPanel {
     private Role role() {
         return Role.values()[Math.max(0, roleBox.getSelectedIndex())];
     }
-
 
     private Integer port() {
         try {
@@ -257,7 +231,6 @@ public final class MenuPanel extends JPanel {
             }
             return p;
         } catch (NumberFormatException e) {
-
             setStatus("Порт должен быть числом от 1 до 65535");
             return null;
         }
@@ -279,7 +252,7 @@ public final class MenuPanel extends JPanel {
         cards.show(body, "connect");
     }
 
-        public void showLobby(String infoText) {
+    public void showLobby(String infoText) {
         readyOn = false;
         readyButton.setText("Готов");
         info.setText(infoText);
@@ -296,7 +269,6 @@ public final class MenuPanel extends JPanel {
 
             if (n.isEmpty()) {
                 sb.append("ждём игрока…");
-
             } else {
                 joined++;
                 sb.append(n);
@@ -314,7 +286,6 @@ public final class MenuPanel extends JPanel {
         }
 
         int need = m.getInt("need", 3);
-
         lobbyStatus.setText("Игра начнётся, когда все нажмут «Готов» (нужно игроков: " + need + ", сейчас: " + joined + ")");
     }
 
@@ -324,7 +295,6 @@ public final class MenuPanel extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
         for (int y = 0; y < getHeight(); y += TILE) {
-
             for (int x = 0; x < getWidth(); x += TILE) {
                 int hs = (x / TILE * 73856093) ^ (y / TILE * 19349663);
                 int v = Math.abs(hs % 11) == 0 ? 3 : Math.abs(hs) % 3;
@@ -333,20 +303,20 @@ public final class MenuPanel extends JPanel {
         }
 
         int w = getWidth();
-            int pw = Math.min(w - 48, 560);
-            Art.panel(g, (w - pw) / 2, 28, pw, 104, 4);
+        int pw = Math.min(w - 48, 560);
+        Art.panel(g, (w - pw) / 2, 28, pw, 104, 4);
 
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setFont(new Font(Font.SERIF, Font.BOLD, 46));
         FontMetrics fm = g.getFontMetrics();
         String title = "ДОГВИЛЛЬ";
-        g.setColor(Art.INK);
+        g.setColor(INK);
         g.drawString(title, (w - fm.stringWidth(title)) / 2, 88);
 
         g.setFont(new Font(Font.SANS_SERIF, Font.ITALIC, 15));
         fm = g.getFontMetrics();
         String sub = "кооперативная история для троих";
-        g.setColor(Art.WOOD_MID);
+        g.setColor(WOOD_MID);
         g.drawString(sub, (w - fm.stringWidth(sub)) / 2, 114);
         g.dispose();
     }
@@ -354,13 +324,13 @@ public final class MenuPanel extends JPanel {
     private static final class ColorIcon implements Icon {
         private final Color color;
 
-         ColorIcon(Color color) {
+        ColorIcon(Color color) {
             this.color = color;
         }
 
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
-            g.setColor(Art.OUTLINE);
+            g.setColor(OUTLINE);
             g.fillRect(x, y, 20, 20);
             g.setColor(color);
             g.fillRect(x + 2, y + 2, 16, 16);

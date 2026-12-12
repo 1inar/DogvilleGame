@@ -3,12 +3,8 @@ package dogville.client;
 import dogville.common.Msg;
 import dogville.common.MsgType;
 
-import javax.swing.SwingUtilities;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
+import javax.swing.*;
+import java.io.*;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;

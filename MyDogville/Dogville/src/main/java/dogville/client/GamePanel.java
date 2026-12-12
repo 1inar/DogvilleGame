@@ -1,10 +1,8 @@
 package dogville.client;
 
-import dogville.common.Msg;
-import dogville.common.MsgType;
-import dogville.common.Pose;
-import dogville.common.Role;
-import dogville.common.Town;
+import dogville.client.art.Art;
+
+import dogville.common.*;
 
 import javax.swing.*;
 import java.awt.*;

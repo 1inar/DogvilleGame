@@ -1,11 +1,6 @@
 package dogville.server;
 
-import dogville.common.Action;
-import dogville.common.Msg;
-import dogville.common.MsgType;
-import dogville.common.Pose;
-import dogville.common.Role;
-import dogville.common.Town;
+import dogville.common.*;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
